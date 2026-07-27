@@ -1,8 +1,11 @@
 # Adaptive Score-Based VAMP: Self-Tuning Hyperparameters via Tilted EM
 
+[![arXiv](https://img.shields.io/badge/arXiv-2607.14597-b31b1b.svg)](https://arxiv.org/abs/2607.14597)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Code accompanying the paper *Adaptive Score-Based VAMP: Self-Tuning
-Hyperparameters via Tilted EM* (Siqi Na and Tadashi Wadayama, Nagoya Institute
-of Technology).
+Hyperparameters via Tilted EM* ([arXiv:2607.14597](https://arxiv.org/abs/2607.14597)),
+by Siqi Na and Tadashi Wadayama, Nagoya Institute of Technology.
 
 SC-VAMP composes soft-input soft-output (SISO) modules through a score-based
 mean--variance interface, but every module needs matched factor
@@ -88,3 +91,17 @@ $\sigma_x^2$ is no longer reliably identifiable.
 - BLAS is pinned to one thread per worker, with parallelism at the trial level.
 - Figures embed TrueType (Type 42) fonts and use Helvetica; on systems without
   it, matplotlib falls back to DejaVu Sans.
+
+## Citation
+
+```bibtex
+@misc{Na2026AdaptiveSCVAMP,
+  title         = {Adaptive Score-Based {VAMP}: Self-Tuning Hyperparameters via Tilted {EM}},
+  author        = {Na, Siqi and Wadayama, Tadashi},
+  year          = {2026},
+  eprint        = {2607.14597},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.IT},
+  url           = {https://arxiv.org/abs/2607.14597}
+}
+```
