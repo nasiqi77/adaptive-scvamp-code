@@ -12,10 +12,12 @@ venv/
 *.csv
 *.log
 
-# Figures are committed from figures/; ignore stray copies next to the code
-code/*.pdf
-code/*.svg
-code/*.png
+# Intermediate figures produced by the sweep scripts; the two paper figures
+# (python/fig_*_stacked.pdf) are committed and kept.
+python/fig_lin_results.pdf
+python/fig_1bit_results.pdf
+*.svg
+*.png
 
 # Editors
 .vscode/
