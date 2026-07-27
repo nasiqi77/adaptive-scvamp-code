@@ -1,0 +1,90 @@
+# Adaptive Score-Based VAMP: Self-Tuning Hyperparameters via Tilted EM
+
+Code accompanying the paper *Adaptive Score-Based VAMP: Self-Tuning
+Hyperparameters via Tilted EM* (Siqi Na and Tadashi Wadayama, Nagoya Institute
+of Technology).
+
+SC-VAMP composes soft-input soft-output (SISO) modules through a score-based
+mean--variance interface, but every module needs matched factor
+hyperparameters. Here each parameterized module re-estimates its own factor by
+a local **tilted-EM** M-step that reuses the tilted moments the SISO update has
+already computed, so the score interface and Onsager correction are untouched.
+
+Three schemes are compared on identical data throughout:
+
+| scheme | hyperparameters |
+|---|---|
+| **oracle** | true values |
+| **adaptive** | mismatched initialization, self-tuned by tilted EM |
+| **frozen** | same mismatched initialization, never updated |
+
+## Layout
+
+```
+code/
+  adaptive_scvamp_linear.py   linear BG CS: SC-VAMP modules + NMSE-vs-SNR sweep
+  adaptive_scvamp_1bit.py     one-bit CS (probit likelihood): modules + sweep
+  convergence.py              fixed-start convergence/recovery panels -> arxiv_*.npz
+  plot_arxiv_stacked.py       renders the two paper figures from arxiv_*.npz
+figures/
+  fig_lin_stacked.pdf         Fig. 1 (linear BG CS)
+  fig_1bit_stacked.pdf        Fig. 2 (one-bit CS)
+```
+
+## Reproducing the paper figures
+
+Requires [uv](https://docs.astral.sh/uv/); dependencies are declared inline
+(PEP 723), so no environment setup is needed.
+
+```bash
+cd code
+
+# 1. SNR sweeps (1000 Monte-Carlo trials per point; the heavy step, run on a server)
+uv run adaptive_scvamp_linear.py
+uv run adaptive_scvamp_1bit.py
+
+# 2. Fixed-start convergence and parameter-recovery panels (cheap, ~1 min)
+uv run convergence.py --niter-1bit 40
+
+# 3. Render Fig. 1 and Fig. 2
+uv run plot_arxiv_stacked.py
+```
+
+Step 1 writes `adaptive_scvamp_{linear,1bit}_results.npz`; step 2 combines them
+with the fixed-start panels into `arxiv_{lin,1bit}.npz`; step 3 produces the two
+PDFs in `figures/`. Every number plotted therefore comes from a stored run
+rather than from hard-coded arrays.
+
+Quick check with fewer trials:
+
+```bash
+uv run adaptive_scvamp_linear.py --trials-b 30
+uv run adaptive_scvamp_1bit.py --trials-b 40
+```
+
+## Experimental setup
+
+Both models use a Bernoulli--Gaussian prior with sparsity $\rho = 0.1$ and a
+right-rotationally invariant sensing matrix $A = U [I\ 0] V^\top$ with Haar $U,
+V$, redrawn per trial.
+
+| | linear CS | one-bit CS |
+|---|---|---|
+| model | $y = Ax + w$ | $y = \mathrm{sign}(Ax + w)$ |
+| dimensions | $N = 2000$, $M = 1000$ | $N = 1000$, $M = 2000$ |
+| tuned parameters | $\rho, \sigma_x^2, \sigma_w^2$ | $\rho, \sigma_x^2$ ($\sigma_w^2 = 1$ fixed) |
+| EM damping | $\beta = 1$ (and $0.5$) | $\beta = 0.3$ |
+| SNR sweep | $0$ to $20$ dB | $-10$ to $10$ dB (input SNR) |
+
+One-bit measurements identify only the ratio $\sigma_x^2/\sigma_w^2$, so
+$\sigma_w^2$ is fixed as the scale reference. The sweep stops at $10$ dB input
+SNR because beyond it $\mathrm{sign}(Ax + w)$ becomes nearly scale-invariant and
+$\sigma_x^2$ is no longer reliably identifiable.
+
+## Notes
+
+- All runs are seeded (`--seed`, default 42) and parallelized over trials;
+  results are reproducible for a fixed seed regardless of worker count.
+- BLAS is pinned to one thread per worker, with parallelism at the trial level.
+- Figures embed TrueType (Type 42) fonts and use Helvetica; on systems without
+  it, matplotlib falls back to DejaVu Sans.
